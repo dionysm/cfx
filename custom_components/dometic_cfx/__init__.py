@@ -20,7 +20,7 @@ type CfxConfigEntry = ConfigEntry[CfxCoordinator]
 
 async def async_setup_entry(hass: HomeAssistant, entry: CfxConfigEntry) -> bool:
     coordinator = CfxCoordinator(hass, entry)
-    await coordinator.async_config_entry_first_refresh()
+    await coordinator.async_refresh()
     entry.runtime_data = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True

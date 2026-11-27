@@ -1,5 +1,8 @@
 # Dometic CFX (alt) in Home Assistant
 
+[![In HACS öffnen](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=dionysm&repository=cfx&category=integration)
+[![Integration hinzufügen](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=dometic_cfx)
+
 Eigene Integration `dometic_cfx` für die **alte** Dometic CFX mit eigenem
 WLAN-Hotspot (`CFX_XXXXXXXX`, TI-SimpleLink-Modul CC3200). Nicht für die CFX3.
 Läuft lokal, ohne Cloud, über das TCP-Protokoll der Dometic-App (Port 6378).
@@ -48,8 +51,9 @@ wieder ein. WLAN an der Box einschalten; Proxmox verbindet sich dann von selbst.
 
 ## Installation
 
-**HACS:** HACS → Benutzerdefinierte Repositories → `https://github.com/dionysm/cfx`,
-Typ *Integration* → „Dometic CFX (alt, WLAN)“ installieren → HA neu starten.
+**HACS:** Oben auf „In HACS öffnen“ klicken, oder HACS → Benutzerdefinierte
+Repositories → `https://github.com/dionysm/cfx`, Typ *Integration* →
+„Dometic CFX (alt, WLAN)“ installieren → HA neu starten.
 
 **Manuell:** `custom_components/dometic_cfx/` nach
 `/config/custom_components/dometic_cfx/` kopieren und HA neu starten.
@@ -65,6 +69,11 @@ Danach: Einstellungen → Geräte & Dienste → Integration hinzufügen →
 | `sensor.dometic_cfx_temperatur` | Ist-Temperatur, Attribut `raw` = Antwort als Hex |
 | `binary_sensor.dometic_cfx_kompressor` | Kompressor läuft |
 | `select.dometic_cfx_batteriewachter` | Low / Medium / High |
+| `sensor.dometic_cfx_verbindung` | Diagnose: verbunden / abgelehnt / nicht erreichbar / ungültige Antwort, mit letztem Erfolg, Fehlversuchen und nächstem Versuch |
+
+Ist die Box beim Start von HA nicht erreichbar, wird die Integration trotzdem
+geladen. Die Entitäten sind dann „nicht verfügbar“, der Sensor *Verbindung*
+zeigt den Grund.
 
 ## Verbindung (ab v0.4.0)
 

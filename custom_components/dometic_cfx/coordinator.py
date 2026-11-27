@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import asyncio
 from contextlib import suppress
-from datetime import timedelta
+from datetime import datetime, timedelta
+import errno
 import logging
 import socket
 
@@ -13,6 +14,7 @@ from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+from homeassistant.util import dt as dt_util
 
 from .const import (
     BACKOFF_SECONDS,
@@ -35,6 +37,30 @@ from .protocol import (
 _LOGGER = logging.getLogger(__name__)
 
 IO_ERRORS = (OSError, asyncio.TimeoutError, asyncio.IncompleteReadError, ProtocolError)
+
+STATUS_OK = "verbunden"
+STATUS_REFUSED = "abgelehnt"
+STATUS_UNREACHABLE = "nicht_erreichbar"
+STATUS_INVALID = "ungueltige_antwort"
+STATUS_UNKNOWN = "unbekannt"
+STATUSES = [STATUS_OK, STATUS_REFUSED, STATUS_UNREACHABLE, STATUS_INVALID, STATUS_UNKNOWN]
+
+_STATUS_TEXT = {
+    STATUS_REFUSED: "Box lehnt die Verbindung ab (App-Dienst der Box hängt)",
+    STATUS_UNREACHABLE: "Box nicht erreichbar (WLAN der Box aus oder Brücke nicht verbunden)",
+    STATUS_INVALID: "Box antwortet nicht gültig",
+}
+
+
+def classify_error(err: BaseException) -> str:
+    """Map a connection error to a short status."""
+    if isinstance(err, ConnectionRefusedError) or (
+        isinstance(err, OSError) and err.errno == errno.ECONNREFUSED
+    ):
+        return STATUS_REFUSED
+    if isinstance(err, (ProtocolError, asyncio.IncompleteReadError)):
+        return STATUS_INVALID
+    return STATUS_UNREACHABLE
 
 
 async def _read_frame(reader: asyncio.StreamReader) -> bytes:
@@ -147,10 +173,29 @@ class CfxCoordinator(DataUpdateCoordinator[CfxState]):
         self._conn = CfxConnection(entry.data[CONF_HOST], entry.data[CONF_PORT])
         self._lock = asyncio.Lock()
         self._failures = 0
+        self.status: str = STATUS_UNKNOWN
+        self.last_error: str | None = None
+        self.last_success: datetime | None = None
 
     async def _exchange(self, frame: bytes) -> CfxState:
         async with self._lock:
             return await self._conn.exchange(frame)
+
+    @property
+    def failures(self) -> int:
+        return self._failures
+
+    def _mark_ok(self) -> None:
+        self.status = STATUS_OK
+        self.last_error = None
+        self.last_success = dt_util.utcnow()
+        self._set_backoff(failed=False)
+
+    def _mark_failed(self, err: BaseException) -> str:
+        self.status = classify_error(err)
+        self.last_error = f"{_STATUS_TEXT[self.status]}: {err or type(err).__name__}"
+        self._set_backoff(failed=True)
+        return _STATUS_TEXT[self.status]
 
     def _set_backoff(self, failed: bool) -> None:
         if failed:
@@ -167,12 +212,12 @@ class CfxCoordinator(DataUpdateCoordinator[CfxState]):
         try:
             state = await self._exchange(build_status_request())
         except IO_ERRORS as err:
-            self._set_backoff(failed=True)
+            text = self._mark_failed(err)
             raise UpdateFailed(
-                f"CFX not reachable ({err}); next try in "
-                f"{int(self.update_interval.total_seconds())} s"
+                f"{text}; nächster Versuch in "
+                f"{int(self.update_interval.total_seconds())} s ({err or type(err).__name__})"
             ) from err
-        self._set_backoff(failed=False)
+        self._mark_ok()
         return state
 
     async def async_close(self) -> None:
@@ -186,8 +231,10 @@ class CfxCoordinator(DataUpdateCoordinator[CfxState]):
         try:
             state = await self._exchange(frame)
         except IO_ERRORS as err:
-            raise HomeAssistantError(f"CFX command failed: {err}") from err
-        self._set_backoff(failed=False)
+            text = self._mark_failed(err)
+            self.async_update_listeners()
+            raise HomeAssistantError(f"Befehl an die Kühlbox fehlgeschlagen: {text}") from err
+        self._mark_ok()
         self.async_set_updated_data(state)
 
     async def async_set_temperature(self, temp_c: float) -> None:

@@ -1,0 +1,34 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Dometic CFX",
+        "description": "IP-Adresse und Port des App-Dienstes der Kühlbox (meist 192.168.1.1 und 6378).",
+        "data": {
+          "host": "IP-Adresse",
+          "port": "Port"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Keine gültige Antwort von der Kühlbox. Ist ihr WLAN an und die Brücke verbunden?"
+    },
+    "abort": {
+      "already_configured": "Diese Kühlbox ist bereits eingerichtet."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "connection": {
+        "name": "Verbindung",
+        "state": {
+          "verbunden": "Verbunden",
+          "abgelehnt": "Abgelehnt (App-Dienst hängt)",
+          "nicht_erreichbar": "Nicht erreichbar (WLAN aus / Brücke getrennt)",
+          "ungueltige_antwort": "Ungültige Antwort",
+          "unbekannt": "Unbekannt"
+        }
+      }
+    }
+  }
+}

@@ -3,6 +3,7 @@
     "step": {
       "user": {
         "title": "Dometic CFX",
+        "description": "IP address and port of the cooler's app service (usually 192.168.1.1 and 6378).",
         "data": {
           "host": "IP address",
           "port": "Port"
@@ -10,10 +11,24 @@
       }
     },
     "error": {
-      "cannot_connect": "No valid answer from the cooler."
+      "cannot_connect": "No valid answer from the cooler. Is its WiFi on and the bridge connected?"
     },
     "abort": {
       "already_configured": "This cooler is already configured."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "connection": {
+        "name": "Connection",
+        "state": {
+          "verbunden": "Connected",
+          "abgelehnt": "Refused (app service hangs)",
+          "nicht_erreichbar": "Unreachable (WiFi off / bridge down)",
+          "ungueltige_antwort": "Invalid answer",
+          "unbekannt": "Unknown"
+        }
+      }
     }
   }
 }
