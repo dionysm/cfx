@@ -1,6 +1,6 @@
 {
   "domain": "dometic_cfx",
-  "name": "Dometic CFX (alt)",
+  "name": "Dometic CFX Local",
   "codeowners": [
     "@dionysm"
   ],
@@ -10,5 +10,5 @@
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/dionysm/cfx/issues",
   "requirements": [],
-  "version": "0.6.0"
+  "version": "0.7.0"
 }
