@@ -27,7 +27,7 @@ async def async_setup_entry(
 
 class CfxClimate(CfxEntity, ClimateEntity):
     _attr_name = None
-    _attr_temperature_unit = UnitOfTemperature.CELSIUS
+    _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
     _attr_hvac_modes = [HVACMode.OFF, HVACMode.COOL]
     _attr_supported_features = (
         ClimateEntityFeature.TARGET_TEMPERATURE
@@ -42,11 +42,11 @@ class CfxClimate(CfxEntity, ClimateEntity):
         super().__init__(coordinator, "climate")
 
     @property
-    def current_temperature(self) -> float:
+    def native_current_temperature(self) -> float:
         return self.coordinator.data.current_c
 
     @property
-    def target_temperature(self) -> float:
+    def native_target_temperature(self) -> float:
         return self.coordinator.data.target_c
 
     @property

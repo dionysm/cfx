@@ -1,6 +1,7 @@
 # Dometic CFX (alt) in Home Assistant
 
 [![In HACS öffnen](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=dionysm&repository=cfx&category=integration)
+[![Validate](https://github.com/dionysm/cfx/actions/workflows/validate.yml/badge.svg)](https://github.com/dionysm/cfx/actions/workflows/validate.yml)
 [![Integration hinzufügen](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=dometic_cfx)
 
 Eigene Integration `dometic_cfx` für die **alte** Dometic CFX mit eigenem
@@ -123,9 +124,6 @@ nc -vz 192.168.1.1 6378
 
 ## Offen
 
-1. HA meldet veraltete Climate-Attribute (`_attr_temperature_unit`,
-   `current_temperature`, `target_temperature`). Sie funktionieren bis
-   HA 2027.11 und müssen bis dahin auf die `native_*`-Varianten umgestellt werden.
-2. Bytes 8–10 und 14 dekodieren, wenn die Box an 12 V läuft.
-3. Beobachten, ob die dauerhafte Verbindung die Dometic-App aussperrt (falls
+1. Bytes 8–10 und 14 dekodieren, wenn die Box an 12 V läuft.
+2. Beobachten, ob die dauerhafte Verbindung die Dometic-App aussperrt (falls
    die Box nur einen Client zulässt).
