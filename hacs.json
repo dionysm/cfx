@@ -1,0 +1,5 @@
+{
+  "name": "Dometic CFX (alt, WLAN)",
+  "render_readme": true,
+  "homeassistant": "2025.1.0"
+}

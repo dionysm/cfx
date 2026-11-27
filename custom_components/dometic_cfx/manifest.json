@@ -1,0 +1,14 @@
+{
+  "domain": "dometic_cfx",
+  "name": "Dometic CFX (alt)",
+  "codeowners": [
+    "@dionysm"
+  ],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/dionysm/cfx",
+  "iot_class": "local_polling",
+  "requirements": [],
+  "version": "0.4.0",
+  "issue_tracker": "https://github.com/dionysm/cfx/issues"
+}

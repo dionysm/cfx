@@ -1,0 +1,19 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Dometic CFX",
+        "data": {
+          "host": "IP address",
+          "port": "Port"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "No valid answer from the cooler."
+    },
+    "abort": {
+      "already_configured": "This cooler is already configured."
+    }
+  }
+}
