@@ -91,6 +91,11 @@ async def async_exchange(host: str, port: int, frame: bytes) -> CfxState:
     return parse_response(data)
 
 
+def _describe(err: BaseException) -> str:
+    """Error text; a bare timeout has an empty message."""
+    return str(err) or type(err).__name__
+
+
 class CfxConnection:
     """One long-lived TCP connection to the cooler, reopened on error."""
 
@@ -193,7 +198,7 @@ class CfxCoordinator(DataUpdateCoordinator[CfxState]):
 
     def _mark_failed(self, err: BaseException) -> str:
         self.status = classify_error(err)
-        self.last_error = f"{_STATUS_TEXT[self.status]}: {err or type(err).__name__}"
+        self.last_error = f"{_STATUS_TEXT[self.status]}: {_describe(err)}"
         self._set_backoff(failed=True)
         return _STATUS_TEXT[self.status]
 
@@ -213,9 +218,10 @@ class CfxCoordinator(DataUpdateCoordinator[CfxState]):
             state = await self._exchange(build_status_request())
         except IO_ERRORS as err:
             text = self._mark_failed(err)
+            self.hass.loop.call_soon(self.async_update_listeners)
             raise UpdateFailed(
                 f"{text}; nächster Versuch in "
-                f"{int(self.update_interval.total_seconds())} s ({err or type(err).__name__})"
+                f"{int(self.update_interval.total_seconds())} s ({_describe(err)})"
             ) from err
         self._mark_ok()
         return state
